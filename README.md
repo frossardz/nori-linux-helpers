@@ -103,7 +103,11 @@ When hashing large disk images (`.img`, `.iso`), system backups, or archives, ra
 
 ### Demonstration / Demonstração
 
-<!-- Paste your uploaded GitHub demo video URL here / Cole aqui a URL do vídeo enviado no GitHub -->
+
+
+https://github.com/user-attachments/assets/6c17f024-a96c-4259-92fb-1427d5810abb
+
+
 
 ### Quick Install / Instalação Rápida
 
