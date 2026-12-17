@@ -79,6 +79,74 @@ nori-paste-sh --uninstall && hash -r
 
 *(Alternatively, run `bash bash-helpers/coding/nori-paste-sh/nori-paste-sh-installer.sh --uninstall` from the repository directory.)*
 
+
+## Tool 2 - Nori SHA-256
+
+Computes SHA-256 checksums with live progress (via `pv` when installed, or native `sha256sum` fallback), verifies source file metadata stability before and after reading, and optionally generates portable `.sha256` sidecar files.
+
+*Calcula checksums SHA-256 com progresso em tempo real (via `pv` quando instalado, ou fallback nativo com `sha256sum`), valida a estabilidade dos metadados do arquivo antes e depois da leitura e gera arquivos sidecar `.sha256` portáteis sob confirmação.*
+
+### Why it exists / Por que existe
+
+When hashing large disk images (`.img`, `.iso`), system backups, or archives, raw `sha256sum` gives no progress feedback and no warning if the source file changes mid-read—and storing full absolute paths inside checksum files breaks verification when files are moved across disks or machines. `nori-sha256` keeps the source strictly read-only, checks `size:mtime:inode` before and after hashing, and writes portable `basename` sidecars only after explicit confirmation.
+
+*Ao gerar hash de imagens grandes (`.img`, `.iso`), backups de sistema ou arquivos compactados, o `sha256sum` puro não mostra progresso nem alerta se o arquivo mudar durante a leitura — além de caminhos absolutos quebrarem a verificação quando o arquivo muda de disco ou máquina. O `nori-sha256` mantém a fonte estritamente em somente leitura, compara `size:mtime:inode` antes e depois do hash e grava sidecars portáteis com `basename` somente após confirmação explícita.*
+
+### Key Features / Recursos Principais
+
+* **Zero mandatory dependencies / Zero dependências obrigatórias:** Pure Bash + standard GNU coreutils (`sha256sum`, `stat`, `find`, `sort`, `awk`), using `pv` when available for live progress (with clean native `sha256sum` fallback) and optional `numfmt`/`realpath`.
+* **Read-only & metadata check / Somente leitura e checagem de metadados:** Never alters the source file and compares `size:mtime:inode` before and after reading (`PASS` or `WARN`).
+* **Interactive & direct modes / Modos interativo e direto:** Run with no arguments for a directory, extension filter, and file picker (supporting `~` expansion), or pass a file path directly.
+* **Portable sidecars / Sidecars portáteis:** Saves `.sha256` files using `basename` only after confirmation (with overwrite guard), ready for native `sha256sum -c`.
+* **Smart lifecycle / Ciclo de vida inteligente:** Idempotent `$PATH` setup on install and clean `--uninstall` that preserves the shared `~/.local/bin` `$PATH` entry while other `nori-*` helpers remain installed.
+* **GNU/Linux compatible / Compatível com GNU/Linux:** Built with Bash 4+ and standard GNU coreutils (tested on Kubuntu; suited for Debian/Ubuntu-based distributions).
+
+### Demonstration / Demonstração
+
+<!-- Paste your uploaded GitHub demo video URL here / Cole aqui a URL do vídeo enviado no GitHub -->
+
+### Quick Install / Instalação Rápida
+
+```bash
+git clone https://github.com/frossardz/nori-linux-helpers.git
+cd nori-linux-helpers
+
+# User install (~/.local/bin + automatic PATH setup)
+bash bash-helpers/integrity/nori-sha256/nori-sha256-installer.sh
+source ~/.bashrc
+
+# Or system-wide install (/usr/local/bin)
+sudo bash bash-helpers/integrity/nori-sha256/nori-sha256-installer.sh --global
+```
+
+### Usage / Uso
+
+```bash
+# 1. Interactive mode (directory -> extension filter -> file picker)
+nori-sha256
+
+# 2. Direct file mode (run from inside the target directory for same-folder verification)
+nori-sha256 ubuntu-24.04.iso
+
+# 3. Verify the generated portable sidecar with native sha256sum
+sha256sum -c ubuntu-24.04.iso.sha256
+
+# 4. Version info
+nori-sha256 --version
+```
+
+By default, hashing asks for confirmation (`[Y/n]`), and writing the `.sha256` sidecar asks separately (`[y/N]`), including an overwrite check if the destination file already exists.  
+*Por padrão, o início do hash pede confirmação (`[S/n]`), e a gravação do sidecar `.sha256` pede confirmação separada (`[s/N]`), incluindo proteção contra sobrescrita caso o arquivo de destino já exista.*
+
+### Uninstall / Desinstalação
+
+```bash
+# Removes the binary and cleans its PATH entry if no other nori-* helper remains
+nori-sha256 --uninstall && hash -r
+```
+
+*(Alternatively, run `bash bash-helpers/integrity/nori-sha256/nori-sha256-installer.sh --uninstall` from the repository directory.)*
+
 ---
 
 ## License / Licença
